@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>IELTS 10-Topic Mastery Engine</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; padding: 20px; }
+        .app-container { max-width: 850px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .foundation { background: #e8f6f3; padding: 15px; border-left: 6px solid #27ae60; margin-bottom: 20px; font-size: 0.9em; }
+        .input-group { margin: 20px 0; padding: 15px; background: #fdfdfd; border-left: 6px solid #2980b9; }
+        .anchor-text { font-size: 0.95em; color: #2c3e50; font-weight: 600; background: #dcdde1; padding: 10px; display: block; margin-bottom: 8px; border-radius: 4px; }
+        textarea { width: 100%; height: 60px; border: 1px solid #bdc3c7; padding: 10px; }
+        button { padding: 10px 15px; cursor: pointer; background: #2980b9; color: white; border: none; margin-top: 5px; }
+        .mic-btn { background: #c0392b; }
+        #review { margin-top: 25px; padding: 20px; border: 1px solid #bdc3c7; display: none; background: #f1f2f6; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <h2 id="level-title">Level 1: Hometown</h2>
+    
+    <div class="foundation">
+        <strong>Structural Foundation (Basic):</strong> <span id="p-foundation"></span>
+    </div>
+
+    <div id="drill-area">
+        <div class="input-group">
+            <label>Scene (Nominalization):</label>
+            <span class="anchor-text" id="p-sit"></span>
+            <textarea id="sit"></textarea>
+            <button class="mic-btn" onclick="startDictation('sit')">🎤 Record</button>
+        </div>
+        <div class="input-group">
+            <label>Challenge (Complex Conjunction):</label>
+            <span class="anchor-text" id="p-task"></span>
+            <textarea id="task"></textarea>
+            <button class="mic-btn" onclick="startDictation('task')">🎤 Record</button>
+        </div>
+        <div class="input-group">
+            <label>Action (Past Progressive + Inversion):</label>
+            <span class="anchor-text" id="p-act"></span>
+            <textarea id="act"></textarea>
+            <button class="mic-btn" onclick="startDictation('act')">🎤 Record</button>
+        </div>
+        <div class="input-group">
+            <label>Impact (Academic Hedging):</label>
+            <span class="anchor-text" id="p-res"></span>
+            <textarea id="res"></textarea>
+            <button class="mic-btn" onclick="startDictation('res')">🎤 Record</button>
+        </div>
+    </div>
+    <button onclick="evaluateDrill()">Submit & Generate Band 9 Audit</button>
+    <button onclick="nextLevel()">Next Topic</button>
+    <div id="review"></div>
+</div>
+
+<script>
+    const levels = [
+        { t: "1. Hometown", f: "My hometown is small but it is changing fast. People are moving there for work. I lived there for many years and enjoyed it. I think the development is mostly good for the city.", s: "The longitudinal urbanization of my hometown reflects deep demographic shifts and systemic infrastructural expansion...", t: "Notwithstanding the traditional heritage preservation efforts and localized economic pressures...", a: "While I was experiencing the local transition, never had I witnessed such accelerated developmental momentum...", r: "It would be more accurate to conclude that this fosters long-term community resilience and sustainable prosperity...", full: "The longitudinal urbanization of my hometown reflects deep demographic shifts and systemic infrastructural expansion. Notwithstanding the traditional heritage preservation efforts and localized economic pressures, the urban environment is evolving rapidly. While I was experiencing the local transition, never had I witnessed such accelerated developmental momentum. It would be more accurate to conclude that this fosters long-term community resilience and sustainable prosperity." },
+        { t: "2. Work/Career", f: "I like my job because I am busy and learn new things. It is hard work, but I am good at it. When I started, I did not have much experience. I want to continue to improve my skills for the future.", s: "The professional trajectory of my career emphasizes clinical excellence through longitudinal skill acquisition and evidence-based practice...", t: "Given the multifaceted complexity of modern workplace dynamics and rigorous performance standards...", a: "While I was navigating my professional objectives, never had I attained such comprehensive clinical depth...", r: "It would be more plausible to conclude that this fosters sustained career longevity and significant institutional impact...", full: "The professional trajectory of my career emphasizes clinical excellence through longitudinal skill acquisition and evidence-based practice. Given the multifaceted complexity of modern workplace dynamics and rigorous performance standards, adaptability is essential. While I was navigating my professional objectives, never had I attained such comprehensive clinical depth. It would be more plausible to conclude that this fosters sustained career longevity and significant institutional impact." },
+        { t: "3. Studies", f: "I enjoy my studies because they are very interesting and useful. I spend a lot of time reading and practicing. It is important to study hard to get a good job. I hope to finish my degree soon.", s: "The pursuit of academic qualifications prioritizes rigorous evidence-based practice and systematic research methodology...", t: "Considering the multifaceted technical complexity of pedagogical frameworks and curriculum design...", a: "While I was engaging in advanced academic inquiry, never had I encountered more profound intellectual challenges...", r: "It would be more significant to conclude that this fosters cognitive advancement and professional mastery...", full: "The pursuit of academic qualifications prioritizes rigorous evidence-based practice and systematic research methodology. Considering the multifaceted technical complexity of pedagogical frameworks and curriculum design, learning is an iterative process. While I was engaging in advanced academic inquiry, never had I encountered more profound intellectual challenges. It would be more significant to conclude that this fosters cognitive advancement and professional mastery." },
+        { t: "4. Technology", f: "Technology is very important today. Everyone uses phones and computers to work and talk. It makes life easier but sometimes it is distracting. I think technology will continue to change the way we live.", s: "The rapid integration of digital advancements revolutionizes contemporary communication and systemic operational workflow...", t: "Insofar as the pervasive complexity of global connectivity and sophisticated data management systems...", a: "While I was utilizing emerging technological tools, never had I optimized my daily tasks with such precision...", r: "It would be more analytical to conclude that this fosters systemic innovation and long-term technological maturity...", full: "The rapid integration of digital advancements revolutionizes contemporary communication and systemic operational workflow. Insofar as the pervasive complexity of global connectivity and sophisticated data management systems is concerned, the advantages are substantial. While I was utilizing emerging technological tools, never had I optimized my daily tasks with such precision. It would be more analytical to conclude that this fosters systemic innovation and long-term technological maturity." },
+        { t: "5. Health", f: "Health is the most important thing. I try to eat good food and exercise every week. It helps me stay focused at work. I think governments should do more to encourage healthy habits.", s: "The prioritization of personal wellness mandates a lifestyle characterized by preventative care and nutritional consistency...", t: "Notwithstanding the operational complexity of maintaining work-life balance and high-level physical conditioning...", a: "While I was consistently adhering to my fitness regimen, never had I prioritized my holistic well-being more effectively...", r: "It would be more prudent to conclude that this fosters sustained performance and psychological endurance...", full: "The prioritization of personal wellness mandates a lifestyle characterized by preventative care and nutritional consistency. Notwithstanding the operational complexity of maintaining work-life balance and high-level physical conditioning, consistency is essential. While I was consistently adhering to my fitness regimen, never had I prioritized my holistic well-being more effectively. It would be more prudent to conclude that this fosters sustained performance and psychological endurance." },
+        { t: "6. Travel", f: "I love traveling to see new places and cultures. It is a good way to relax after working hard. I have been to many countries and learned a lot. I hope to travel more in the future.", s: "The immersion into diverse cultural landscapes broadens global perspectives and enhances cross-cultural interpersonal understanding...", t: "Given the logistical complexity of international travel and the nuances of cross-cultural communication...", a: "While I was navigating different global environments, never had I encountered more fascinating cultural diversity...", r: "It would be more insightful to conclude that this fosters intercultural empathy and advanced global citizenship...", full: "The immersion into diverse cultural landscapes broadens global perspectives and enhances cross-cultural interpersonal understanding. Given the logistical complexity of international travel and the nuances of cross-cultural communication, the experience is transformative. While I was navigating different global environments, never had I encountered more fascinating cultural diversity. It would be more insightful to conclude that this fosters intercultural empathy and advanced global citizenship." },
+        { t: "7. Environment", f: "We need to protect the environment. There is a lot of pollution in the world now. Everyone should recycle and use less plastic. I hope we can save the planet for the next generation.", s: "The strategic preservation of environmental sustainability targets resource optimization and systemic waste reduction initiatives...", t: "Considering the urgent global complexity of climate action and individual ecological responsibility...", a: "While I was advocating for sustainable living practices, never had I supported such comprehensive conservation efforts...", r: "It would be more substantiated to conclude that this fosters long-term environmental viability and collective societal security...", full: "The strategic preservation of environmental sustainability targets resource optimization and systemic waste reduction initiatives. Considering the urgent global complexity of climate action and individual ecological responsibility, immediate action is required. While I was advocating for sustainable living practices, never had I supported such comprehensive conservation efforts. It would be more substantiated to conclude that this fosters long-term environmental viability and collective societal security." },
+        { t: "8. Hobbies", f: "In my free time, I like to relax and do things I enjoy. It is good for my mental health. I have many hobbies like reading and sports. I think having hobbies makes life more balanced.", s: "The cultivation of intellectual and recreational hobbies involves creative problem-solving and deep focus...", t: "Reflecting on the intrinsic complexity of skill development and artistic or physical expression...", a: "While I was dedicating time to my personal passions, never had I refined my capabilities with more intent...", r: "It would be more appropriate to conclude that this fosters personal enrichment and significant cognitive growth...", full: "The cultivation of intellectual and recreational hobbies involves creative problem-solving and deep focus. Reflecting on the intrinsic complexity of skill development and artistic or physical expression, the process is inherently rewarding. While I was dedicating time to my personal passions, never had I refined my capabilities with more intent. It would be more appropriate to conclude that this fosters personal enrichment and significant cognitive growth." },
+        { t: "9. Future", f: "I want to be successful in my career. I am planning to move to a new country and get a better job. It will take time but I am working hard. I am excited about what the future holds.", s: "The strategic formulation of future career objectives targets professional mobility and impactful contribution...", t: "Notwithstanding the inherent complexity of navigating career transitions and volatile global labor markets...", a: "While I was envisioning my long-term trajectory, never had I cultivated a more disciplined strategic vision...", r: "It would be more strategic to conclude that this fosters institutional stability and continuous personal growth...", full: "The strategic formulation of future career objectives targets professional mobility and impactful contribution. Notwithstanding the inherent complexity of navigating career transitions and volatile global labor markets, I have a clear roadmap. While I was envisioning my long-term trajectory, never had I cultivated a more disciplined strategic vision. It would be more strategic to conclude that this fosters institutional stability and continuous personal growth." },
+        { t: "10. Media", f: "I follow the news every day on my phone. It is important to know what is happening in the world. Sometimes the news is stressful but I want to be informed. I try to read from different sources.", s: "The critical interpretation of global media cycles highlights contemporary information flows and societal trends...", t: "Given the immense complexity of source verification and the rapid pace of digital news consumption...", a: "While I was analyzing current events, never had I evaluated media discourse with more analytical precision...", r: "It would be more objective to conclude that this fosters informed decision-making and civic clarity...", full: "The critical interpretation of global media cycles highlights contemporary information flows and societal trends. Given the immense complexity of source verification and the rapid pace of digital news consumption, vigilance is required. While I was analyzing current events, never had I evaluated media discourse with more analytical precision. It would be more objective to conclude that this fosters informed decision-making and civic clarity." }
+    ];
+
+    let current = 0;
+    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    let activeField = '';
+
+    function startDictation(id) { activeField = id; recognition.start(); }
+    recognition.onresult = (e) => { document.getElementById(activeField).value = e.results[0][0].transcript; };
+
+    function evaluateDrill() {
+        document.getElementById('review').innerHTML = `<h3>Band 9 Audit Report</h3><p><strong>Full Elaborated Model:</strong><br>${levels[current].full}</p><button onclick="speakModel()">🔊 Hear Perfect Fluency</button>`;
+        document.getElementById('review').style.display = 'block';
+    }
+
+    function speakModel() { window.speechSynthesis.speak(new SpeechSynthesisUtterance(levels[current].full)); }
+
+    function nextLevel() {
+        current = (current + 1) % levels.length;
+        document.getElementById('level-title').innerText = "Level " + (current + 1) + ": " + levels[current].t;
+        document.getElementById('p-foundation').innerText = levels[current].f;
+        document.getElementById('p-sit').innerText = levels[current].s;
+        document.getElementById('p-task').innerText = levels[current].t;
+        document.getElementById('p-act').innerText = levels[current].a;
+        document.getElementById('p-res').innerText = levels[current].r;
+        document.querySelectorAll('textarea').forEach(t => t.value = '');
+        document.getElementById('review').style.display = 'none';
+    }
+    nextLevel();
+</script>
+</body>
+</html>
